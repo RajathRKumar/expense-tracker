@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf"
+      layout:decorate="~{layout}">
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="mb-3">
+        <a class="btn btn-primary me-2" th:href="@{/export/xlsx}">Export as Excel (.xlsx)</a>
+        <a class="btn btn-primary me-2" th:href="@{/export/csv}">Export as CSV</a>
+        <a class="btn btn-primary" th:href="@{/export/pdf}">Export as PDF</a>
+    </div>
+
+    <form class="row g-3 mb-4" method="get" th:action="@{/dashboard}">
+        <div class="col-auto">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input id="startDate" type="date" name="startDate" class="form-control" th:value="${startDate}" />
+        </div>
+        <div class="col-auto">
+            <label for="endDate" class="form-label">End Date</label>
+            <input id="endDate" type="date" name="endDate" class="form-control" th:value="${endDate}" />
+        </div>
+        <div class="col-auto align-self-end">
+            <button type="submit" class="btn btn-success">Filter</button>
+        </div>
+    </form>
+
+    <h1 class="mb-3">User Dashboard</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="alert alert-success">Total Income: <span th:text="${totalIncome}">0</span></div>
+        </div>
+        <div class="col-md-4">
+            <div class="alert alert-danger">Total Expense: <span th:text="${totalExpense}">0</span></div>
+        </div>
+        <div class="col-md-4">
+            <div class="alert alert-info">Balance: <span th:text="${balance}">0</span></div>
+        </div>
+    </div>
+
+    <canvas id="incomeExpenseChart" width="600" height="400" class="mb-4"></canvas>
+
+    <h3>Expense by Category</h3>
+
+    <canvas id="expenseCategoryChart" width="400" height="400" class="mb-4"></canvas>
+
+</section>
+
+<!-- Chart.js initialization scripts inside scripts fragment -->
+<th:block layout:fragment="scripts">
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const labels = [[${labels}]];
+    const incomeData = [[${incomeData}]];
+    const expenseData = [[${expenseData}]];
+
+    const ctx = document.getElementById('incomeExpenseChart').getContext('2d');
+    const incomeExpenseChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Income',
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1,
+                    data: incomeData
+                },
+                {
+                    label: 'Expense',
+                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1,
+                    data: expenseData
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    const categoryLabels = [[${categoryLabels}]];
+    const categoryData = [[${categoryData}]];
+
+    function getRandomColor() {
+        const letters = '0123456789ABCDEF';
+        let color = '#';
+        for (let i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+    }
+
+    const backgroundColors = categoryLabels.map(() => getRandomColor());
+
+    const ctx2 = document.getElementById('expenseCategoryChart').getContext('2d');
+    const expenseCategoryChart = new Chart(ctx2, {
+        type: 'pie',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                label: 'Expense by Category',
+                data: categoryData,
+                backgroundColor: backgroundColors,
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        boxWidth: 20,
+                        padding: 15
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            let label = context.label || '';
+                            let value = context.parsed || 0;
+                            return label + ': ' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    /*]]>*/
+</script>
+</th:block>
+
+</body>
+</html>

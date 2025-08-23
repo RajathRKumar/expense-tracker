@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf" 
+      layout:decorate="~{layout}">
+<head>
+    <title>Transactions</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <h1>Your Transactions</h1>
+
+    <form class="mb-3" th:action="@{/transactions}" method="get">
+        <input type="text" name="type" placeholder="Filter by type" th:value="${type}" class="form-control w-auto d-inline"/>
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+
+    <a class="btn btn-success mb-3" th:href="@{/transactions/add}">Add Transaction</a>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="txn : ${transactionsPage.content}">
+            <td th:text="${txn.description}"></td>
+            <td th:text="${txn.amount}"></td>
+            <td th:text="${txn.transactionDate}"></td>
+            <td th:text="${txn.type}"></td>
+            <td th:text="${txn.category != null ? txn.category.name : ''}"></td>
+            <td>
+                <a th:href="@{'/transactions/edit/' + ${txn.transactionId}}" class="btn btn-sm btn-primary">Edit</a>
+                <a th:href="@{'/transactions/delete/' + ${txn.transactionId}}" class="btn btn-sm btn-danger" 
+                   onclick="return confirm('Delete this transaction?');">Delete</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${!transactionsPage.hasPrevious()}? 'disabled'">
+                <a class="page-link" th:href="@{/transactions(page=${currentPage - 1}, size=${pageSize}, type=${type})}">Previous</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page [[${currentPage + 1}]] of [[${transactionsPage.totalPages}]]</span>
+            </li>
+            <li class="page-item" th:classappend="${!transactionsPage.hasNext()}? 'disabled'">
+                <a class="page-link" th:href="@{/transactions(page=${currentPage + 1}, size=${pageSize}, type=${type})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+
+</section>
+</body>
+</html>
